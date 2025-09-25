@@ -1,7 +1,8 @@
+import 'dart:ui'; // Importado para PointerDeviceKind
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:menu3d/components/card_container.dart';
 import 'package:menu3d/components/circular_image.dart';
 import 'package:menu3d/components/primary_button.dart';
@@ -48,6 +49,15 @@ final GoRouter _router = GoRouter(
   ],
 );
 
+class MyCustomScrollBehavior extends MaterialScrollBehavior {
+  // Sobrescribe el método para incluir el arrastre con mouse.
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+  };
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -59,8 +69,28 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
       ),
+      scrollBehavior: MyCustomScrollBehavior(), // Aplicado el scroll behavior
       routerConfig: _router,
       debugShowCheckedModeBanner: false,
+      // BUILDER PARA EL FONDO GLOBAL
+      builder: (context, child) {
+        return Stack(
+          children: [
+            // Fondo con imagen y overlay
+            Container(
+              decoration: const BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage('assets/images/steakhouse_bg.jpg'),
+                  fit: BoxFit.cover,
+                ),
+              ),
+              child: Container(color: Colors.black.withOpacity(0.5)),
+            ),
+            // El contenido de la app (las rutas) se renderiza aquí
+            child!,
+          ],
+        );
+      },
     );
   }
 }
@@ -109,25 +139,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Se elimina el Stack y el Container de fondo de aquí.
+    // El Scaffold ahora es transparente para mostrar el fondo global.
     return Scaffold(
-      body: Stack(
-        children: [
-          // Fondo con imagen y overlay
-          Container(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/images/steakhouse_bg.jpg'),
-                fit: BoxFit.cover,
-              ),
-            ),
-            child: Container(color: Colors.black.withOpacity(0.5)),
-          ),
-
-          // Contenido principal
-          Center(
-            child: _isLoading ? _buildLoadingState() : _buildMainContent(),
-          ),
-        ],
+      backgroundColor: Colors.transparent,
+      body: Center(
+        child: _isLoading ? _buildLoadingState() : _buildMainContent(),
       ),
     );
   }
@@ -139,7 +156,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
+          const SizedBox(
             width: 40,
             height: 40,
             child: CircularProgressIndicator(
